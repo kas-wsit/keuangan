@@ -170,19 +170,46 @@
       </div>
       <form id="transactionForm">
         <input type="hidden" id="editId" />
-        <div class="type-switch">
-          <label><input type="radio" name="type" value="income" checked /> <span>Pemasukan</span></label>
-          <label><input type="radio" name="type" value="expense" /> <span>Pengeluaran</span></label>
+        <div class="transaction-split">
+          <section class="transaction-type-card income-type active">
+            <label class="type-card-head">
+              <input type="radio" name="type" value="income" checked />
+              <span>Pemasukan</span>
+            </label>
+            <div class="type-card-fields">
+              <label>Jumlah
+                <input class="input transaction-field" id="incomeAmount" type="number" min="1" placeholder="Nominal pemasukan" />
+              </label>
+              <label>Keterangan
+                <input class="input transaction-field" id="incomeDescription" placeholder="Keterangan pemasukan" />
+              </label>
+              <label>Tanggal
+                <input class="input transaction-field" id="incomeDate" type="date" />
+              </label>
+            </div>
+          </section>
+
+          <section class="transaction-type-card expense-type">
+            <label class="type-card-head">
+              <input type="radio" name="type" value="expense" />
+              <span>Pengeluaran</span>
+            </label>
+            <div class="type-card-fields">
+              <label>Jumlah
+                <input class="input transaction-field" id="expenseAmount" type="number" min="1" placeholder="Nominal pengeluaran" />
+              </label>
+              <label>Keterangan
+                <input class="input transaction-field" id="expenseDescription" placeholder="Keterangan pengeluaran" />
+              </label>
+              <label>Tanggal
+                <input class="input transaction-field" id="expenseDate" type="date" />
+              </label>
+            </div>
+          </section>
         </div>
-        <label>Jumlah
-          <input class="input" id="amount" type="number" min="1" required placeholder="Contoh: 150000" />
-        </label>
-        <label>Keterangan
-          <input class="input" id="description" required placeholder="Contoh: Desain poster" />
-        </label>
-        <label>Tanggal
-          <input class="input" id="transactionDate" type="date" required />
-        </label>
+        <input type="hidden" id="amount" />
+        <input type="hidden" id="description" />
+        <input type="hidden" id="transactionDate" />
         <div class="modal-actions">
           <button type="button" class="ghost-btn" id="cancelBtn">Batal</button>
           <button type="submit" class="primary-btn">Simpan Transaksi</button>
