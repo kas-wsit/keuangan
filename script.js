@@ -45,36 +45,16 @@ function go(page){
   if(page==="dashboard") renderDashboard(); if(page==="transactions") renderTransactions(); if(page==="reports") renderReports();
 }
 
-function syncTransactionTypeUI(){
-  const type=document.querySelector('input[name="type"]:checked')?.value||"income";
-  document.querySelectorAll(".transaction-type-card").forEach(card=>card.classList.remove("active"));
-  document.querySelector(`.transaction-type-card.${type}-type`)?.classList.add("active");
-  const other=type==="income"?"expense":"income";
-  document.querySelectorAll(`.transaction-type-card.${other}-type .transaction-field`).forEach(el=>el.required=false);
-  document.querySelectorAll(`.transaction-type-card.${type}-type .transaction-field`).forEach(el=>el.required=true);
-}
 function openModal(tx=null){
   $("#transactionModal").classList.remove("hidden");
   $("#modalTitle").textContent=tx?"Edit Transaksi":"Tambah Transaksi";
   $("#editId").value=tx?.id||"";
-  const type=tx?.type||"income";
-  document.querySelector(`input[name="type"][value="${type}"]`).checked=true;
-  $("#incomeAmount").value=type==="income"?(tx?.amount||""):"";
-  $("#incomeDescription").value=type==="income"?(tx?.description||""):"";
-  $("#incomeDate").value=type==="income"?(tx?.date||today()):today();
-  $("#expenseAmount").value=type==="expense"?(tx?.amount||""):"";
-  $("#expenseDescription").value=type==="expense"?(tx?.description||""):"";
-  $("#expenseDate").value=type==="expense"?(tx?.date||today()):today();
-  syncTransactionTypeUI();
+  document.querySelector(`input[name="type"][value="${tx?.type||"income"}"]`).checked=true;
+  $("#amount").value=tx?.amount||"";
+  $("#description").value=tx?.description||"";
+  $("#transactionDate").value=tx?.date||today();
 }
-function closeModal(){
-  $("#transactionModal").classList.add("hidden");
-  $("#transactionForm").reset();
-  $("#incomeDate").value=today();
-  $("#expenseDate").value=today();
-  syncTransactionTypeUI();
-}
-document.querySelectorAll('input[name="type"]').forEach(el=>el.addEventListener("change",syncTransactionTypeUI));
+function closeModal(){ $("#transactionModal").classList.add("hidden"); $("#transactionForm").reset(); $("#transactionDate").value=today(); }
 
 async function api(action, data={}){
   if(!state.apiUrl) return null;
@@ -225,13 +205,7 @@ $("#dailyMonthSelect").onchange=e=>{ updateDashboardMonth(e.target.value); };
 $("#transactionForm").onsubmit=async e=>{
   e.preventDefault();
   const id=$("#editId").value||uid();
-  const type=document.querySelector('input[name="type"]:checked').value;
-  const prefix=type==="income"?"income":"expense";
-  const amount=Number(document.getElementById(prefix+"Amount").value);
-  const description=document.getElementById(prefix+"Description").value.trim();
-  const date=document.getElementById(prefix+"Date").value;
-  if(!amount || !description || !date){showToast("Lengkapi jumlah, keterangan, dan tanggal.");return;}
-  await saveTransaction({id,type,amount,description,date,createdAt:new Date().toISOString()});
+  await saveTransaction({id,type:document.querySelector('input[name="type"]:checked').value,amount:Number($("#amount").value),description:$("#description").value.trim(),date:$("#transactionDate").value,createdAt:new Date().toISOString()});
   closeModal();
 };
 $$(".nav-item").forEach(b=>b.onclick=()=>go(b.dataset.page));
